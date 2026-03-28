@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>彤宝的学习海洋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: "🌊";
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 40px;
+        }
+
+        .header::after {
+            content: "🐬";
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 40px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(102, 126, 234, 0.2);
+        }
+
+        .header p {
+            color: #888;
+            font-size: 16px;
+        }
+
+        /* 分类选择 */
+        .category-select {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .category-btn:hover,
+        .category-btn.active {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* 主卡片 */
+        .main-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        /* 图片显示区 */
+        .image-display {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-image {
+            font-size: 120px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .category-tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* 语音按钮 */
+        .voice-section {
+            text-align: center;
+            margin: 25px 0;
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            font-size: 36px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            position: relative;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .voice-btn:active {
+            transform: scale(0.95);
+        }
+
+        .voice-btn.listening {
+            animation: pulse 1s infinite;
+            background: linear-gradient(135deg, #f44336, #e91e63);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(244, 67, 54, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0); }
+        }
+
+        .voice-hint {
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .voice-result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            font-size: 18px;
+            color: #333;
+            min-height: 50px;
+            display: none;
+        }
+
+        .voice-result.show {
+            display: block;
+        }
+
+        /* 输入区 */
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            transition: all 0.3s;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .input-box.correct {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .input-box.incorrect {
+            border-color: #f44336;
+            background: #fef5f5;
+        }
+
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-show {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-show:hover {
+            background: #f57c00;
+        }
+
+        /* 反馈区 */
+        .feedback-section {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            display: none;
+            text-align: center;
+        }
+
+        .feedback-section.show {
+            display: block;
+        }
+
+        .feedback-section.correct {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 3px solid #4caf50;
+        }
+
+        .feedback-section.incorrect {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            border: 3px solid #f44336;
+        }
+
+        .feedback-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .feedback-title.correct {
+            color: #2e7d32;
+        }
+
+        .feedback-title.incorrect {
+            color: #c62828;
+        }
+
+        .answer-display {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-size: 22px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .knowledge-point {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff3e0;
+            border-radius: 10px;
+            font-size: 16px;
+            color: #e65100;
+            text-align: left;
+        }
+
+        .knowledge-point strong {
+            color: #ff6f00;
+        }
+
+        /* 导航按钮 */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: 3px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* 统计面板 */
+        .stats-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 25px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .stats-title {
+            font-size: 20px;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f9f9f9 0%, #f0f0f0 100%);
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .question-image {
+                font-size: 80px;
+            }
+
+            .voice-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 30px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+
+        /* 庆祝动画 */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        .celebration.show {
+            display: block;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #f44336;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🌊 彤宝的学习海洋 🐬</h1>
+            <p>看图猜知识点 · 快乐学习每一天</p>
+            
+            <div class="category-select" id="categorySelect">
+                <button class="category-btn active" data-category="chinese">语文知识</button>
+                <button class="category-btn" data-category="math">数学知识</button>
+                <button class="category-btn" data-category="science">科学常识</button>
+                <button class="category-btn" data-category="english">英语启蒙</button>
+                <button class="category-btn" data-category="geography">地理认知</button>
+            </div>
+        </div>
+
+        <!-- 统计面板 -->
+        <div class="stats-panel">
+            <div class="stats-title">📊 学习小标兵</div>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="statTotal">0</div>
+                    <div class="stat-label">答题总数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statCorrect">0</div>
+                    <div class="stat-label">答对题数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statAccuracy">0%</div>
+                    <div class="stat-label">正确率</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="statStreak">0</div>
+                    <div class="stat-label">连续答对</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主卡片 -->
+        <div class="main-card">
+            <!-- 图片显示 -->
+            <div class="image-display">
+                <div class="question-image" id="questionImage">🍎</div>
+            </div>
+
+            <!-- 分类标签 -->
+            <div style="text-align: center;">
+                <span class="category-tag" id="categoryTag">水果认知</span>
+            </div>
+
+            <!-- 语音按钮 -->
+            <div class="voice-section">
+                <button class="voice-btn" id="voiceBtn" title="点击说话">🎤</button>
+                <div class="voice-hint">点击麦克风，说出你的答案</div>
+                <div class="voice-result" id="voiceResult"></div>
+            </div>
+
+            <!-- 输入区 -->
+            <div class="input-section">
+                <input 
+                    type="text" 
+                    class="input-box" 
+                    id="inputBox" 
+                    placeholder="在这里输入你的答案..."
+                    autocomplete="off"
+                >
+                <div class="button-group">
+                    <button class="btn btn-show" id="showAnswerBtn">💡 提示</button>
+                    <button class="btn btn-primary" id="submitBtn">✅ 提交</button>
+                </div>
+            </div>
+
+            <!-- 进度条 -->
+            <div class="progress-container">
+                <div class="progress-text">本题进度：<span id="progressText">1/10</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <!-- 反馈区 -->
+            <div class="feedback-section" id="feedbackSection">
+                <div class="feedback-title" id="feedbackTitle"></div>
+                <div class="answer-display" id="answerText"></div>
+                <div class="knowledge-point" id="knowledgePoint"></div>
+            </div>
+
+            <!-- 导航 -->
+            <div class="navigation">
+                <button class="nav-btn" id="prevBtn">⬅ 上一题</button>
+                <button class="nav-btn" id="nextBtn">下一题 ➡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 庆祝动画容器 -->
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        // ==================== 题库数据（三年级知识点） ====================
+        const questionData = {
+            chinese: [
+                { category: "字词认知", image: "🍎", question: "这是什么水果？", answer: "苹果", knowledge: "苹果是一种常见的水果，富含维生素 C。" },
+                { category: "字词认知", image: "🐶", question: "这是什么动物？", answer: "狗", knowledge: "狗是人类的好朋友，忠诚又可爱。" },
+                { category: "字词认知", image: "🌸", question: "这是什么植物？", answer: "花", knowledge: "花是植物的繁殖器官，美丽又芬芳。" },
+                { category: "成语积累", image: "🐔🕚", question: "听到鸡叫就起床，形容勤奋。（打一成语）", answer: "闻鸡起舞", knowledge: "闻鸡起舞：听到鸡叫就起来舞剑，比喻有志报国的人及时奋起。" },
+                { category: "成语积累", image: "🐸🪨", question: "坐在井里看天，比喻眼光狭小。（打一成语）", answer: "坐井观天", knowledge: "坐井观天：坐在井底看天，比喻眼界狭窄，见识有限。" },
+                { category: "古诗填空", image: "🌙", question: "床前明月光，______。", answer: "疑是地上霜", knowledge: "出自李白《静夜思》，表达了诗人对故乡的思念之情。" },
+                { category: "古诗填空", image: "🌾", question: "锄禾日当午，______。", answer: "汗滴禾下土", knowledge: "出自李绅《悯农》，告诉我们要珍惜粮食。" },
+                { category: "偏旁部首", image: "氵", question: "三点水的字通常与什么有关？", answer: "水", knowledge: "三点水（氵）的字大多与水有关，如：江、河、湖、海。" },
+                { category: "反义词", image: "☀️🌙", question: "白的反义词是什么？", answer: "黑", knowledge: "反义词是意思相反的词，如：大 - 小、高 - 低、快 - 慢。" },
+                { category: "量词填空", image: "🐟", question: "一（ ）鱼", answer: "条", knowledge: "鱼的量词用'条'，如：一条鱼、两条鱼。" },
+                { category: "字词认知", image: "📚", question: "这是什么学习用品？", answer: "书", knowledge: "书是人类进步的阶梯，多读书可以增长知识。" },
+                { category: "字词认知", image: "✏️", question: "这是什么文具？", answer: "铅笔", knowledge: "铅笔是用来写字和画画的工具。" },
+                { category: "字词认知", image: "🌳", question: "这是什么植物？", answer: "树", knowledge: "树可以净化空气，保护环境。" },
+                { category: "字词认知", image: "🚗", question: "这是什么交通工具？", answer: "汽车", knowledge: "汽车是现代常用的交通工具。" },
+                { category: "字词认知", image: "🏫", question: "这是什么地方？", answer: "学校", knowledge: "学校是我们学习知识的地方。" }
+            ],
+            math: [
+                { category: "基础计算", image: "3️⃣➕5️⃣", question: "3 + 5 = ?", answer: "8", knowledge: "加法是把两个数合并成一个数的运算。" },
+                { category: "基础计算", image: "9️⃣➖4️⃣", question: "9 - 4 = ?", answer: "5", knowledge: "减法是从一个数中去掉另一个数的运算。" },
+                { category: "乘法口诀", image: "2️⃣✖️3️⃣", question: "2 × 3 = ?", answer: "6", knowledge: "二三得六，这是乘法口诀表中的内容。" },
+                { category: "乘法口诀", image: "4️⃣✖️5️⃣", question: "4 × 5 = ?", answer: "20", knowledge: "四五二十，熟记乘法口诀可以帮助快速计算。" },
+                { category: "图形认知", image: "🔺", question: "这是什么图形？", answer: "三角形", knowledge: "三角形有三条边和三个角。" },
+                { category: "图形认知", image: "⬜", question: "这是什么图形？", answer: "正方形", knowledge: "正方形有四条相等的边和四个直角。" },
+                { category: "图形认知", image: "⭕", question: "这是什么图形？", answer: "圆形", knowledge: "圆形没有角，边缘是光滑的曲线。" },
+                { category: "比较大小", image: "1️⃣5️⃣❓2️⃣0️⃣", question: "15 和 20 哪个大？", answer: "20", knowledge: "比较两位数时，先看十位，十位大的数就大。" },
+                { category: "时间认知", image: "🕐", question: "这是几点钟？", answer: "1 点", knowledge: "时针指向 1，分针指向 12，就是 1 点钟。" },
+                { category: "单位换算", image: "1️⃣米❓厘米", question: "1 米等于多少厘米？", answer: "100", knowledge: "1 米 = 100 厘米，米和厘米都是长度单位。" },
+                { category: "基础计算", image: "7️⃣➕6️⃣", question: "7 + 6 = ?", answer: "13", knowledge: "进位加法：7+6=13，个位满十向十位进一。" },
+                { category: "基础计算", image: "1️⃣5️⃣➖8️⃣", question: "15 - 8 = ?", answer: "7", knowledge: "退位减法：15-8=7，从十位借一当十。" },
+                { category: "数列规律", image: "2️⃣4️⃣6️⃣❓", question: "2, 4, 6, 下一个数是？", answer: "8", knowledge: "这是偶数数列，每次加 2。" },
+                { category: "分数认知", image: "🍕½", question: "半个披萨用分数表示是？", answer: "二分之一", knowledge: "把一个物体平均分成两份，每份是二分之一。" },
+                { category: "应用题", image: "🍎🍎🍎➕🍎🍎", question: "小明有 3 个苹果，妈妈又给了 2 个，现在有几个？", answer: "5", knowledge: "这是加法应用题，3+2=5。" }
+            ],
+            science: [
+                { category: "自然现象", image: "🌧️", question: "天上落下的水滴叫什么？", answer: "雨", knowledge: "雨是水蒸气凝结后从云中落下的水滴。" },
+                { category: "自然现象", image: "⚡", question: "下雨时天空中的闪光叫什么？", answer: "闪电", knowledge: "闪电是云层之间或云与地之间的放电现象。" },
+                { category: "动物认知", image: "🐘", question: "鼻子最长的动物是什么？", answer: "大象", knowledge: "大象的鼻子非常灵活，可以用来取物、吸水等。" },
+                { category: "动物认知", image: "🦒", question: "脖子最长的动物是什么？", answer: "长颈鹿", knowledge: "长颈鹿的脖子很长，可以吃到高处的树叶。" },
+                { category: "植物认知", image: "🌻", question: "总是向着太阳的花是什么？", answer: "向日葵", knowledge: "向日葵的花盘会随着太阳转动，因此得名。" },
+                { category: "人体认知", image: "🫀", question: "人体中负责泵血的器官是什么？", answer: "心脏", knowledge: "心脏像一台水泵，不停地为身体输送血液。" },
+                { category: "季节认知", image: "❄️", question: "下雪的季节是什么季节？", answer: "冬天", knowledge: "冬天是一年中最冷的季节，北方会下雪。" },
+                { category: "物质状态", image: "🧊💧♨️", question: "水有几种状态？", answer: "三", knowledge: "水有三种状态：固态（冰）、液态（水）、气态（水蒸气）。" },
+                { category: "天文认知", image: "🌍", question: "我们居住的星球叫什么？", answer: "地球", knowledge: "地球是我们的家园，是一颗蓝色的行星。" },
+                { category: "天文认知", image: "🌞", question: "白天天空中发光发热的是什么？", answer: "太阳", knowledge: "太阳是一颗恒星，为地球提供光和热。" },
+                { category: "昆虫认知", image: "🐝", question: "会采蜜的小昆虫是什么？", answer: "蜜蜂", knowledge: "蜜蜂采蜜酿蜜，还能帮助植物传粉。" },
+                { category: "食物来源", image: "🥛", question: "牛奶是从哪种动物身上来的？", answer: "牛", knowledge: "牛奶营养丰富，含有丰富的蛋白质和钙。" },
+                { category: "环保知识", image: "♻️", question: "废纸应该放进什么颜色的垃圾桶？", answer: "蓝色", knowledge: "蓝色垃圾桶是可回收物，废纸可以回收再利用。" },
+                { category: "安全知识", image: "🚒", question: "发生火灾应该拨打什么电话？", answer: "119", knowledge: "119 是火警电话，遇到火灾要及时拨打。" },
+                { category: "健康常识", image: "🦷", question: "每天应该刷几次牙？", answer: "两", knowledge: "早晚各刷牙一次，可以保护牙齿健康。" }
+            ],
+            english: [
+                { category: "颜色认知", image: "🔴", question: "红色的英文是什么？", answer: "red", knowledge: "red 是红色，常见的颜色单词。" },
+                { category: "颜色认知", image: "🔵", question: "蓝色的英文是什么？", answer: "blue", knowledge: "blue 是蓝色，天空和大海的颜色。" },
+                { category: "动物英文", image: "🐱", question: "猫的英文是什么？", answer: "cat", knowledge: "cat 是猫，可爱的宠物。" },
+                { category: "动物英文", image: "🐦", question: "鸟的英文是什么？", answer: "bird", knowledge: "bird 是鸟，会在天上飞。" },
+                { category: "数字英文", image: "1️⃣", question: "1 的英文是什么？", answer: "one", knowledge: "one 是一，第一个数字。" },
+                { category: "数字英文", image: "🔟", question: "10 的英文是什么？", answer: "ten", knowledge: "ten 是十，两位数开始。" },
+                { category: "水果英文", image: "🍌", question: "香蕉的英文是什么？", answer: "banana", knowledge: "banana 是香蕉，黄色的水果。" },
+                { category: "水果英文", image: "🍇", question: "葡萄的英文是什么？", answer: "grape", knowledge: "grape 是葡萄，一串串的紫色水果。" },
+                { category: "家庭成员", image: "👨", question: "爸爸的英文是什么？", answer: "father", knowledge: "father 是爸爸，也可以说 dad。" },
+                { category: "家庭成员", image: "👩", question: "妈妈的英文是什么？", answer: "mother", knowledge: "mother 是妈妈，也可以说 mom。" },
+                { category: "身体部位", image: "👀", question: "眼睛的英文是什么？", answer: "eye", knowledge: "eye 是眼睛，我们用来看东西。" },
+                { category: "身体部位", image: "👂", question: "耳朵的英文是什么？", answer: "ear", knowledge: "ear 是耳朵，我们用来听声音。" },
+                { category: "日常用语", image: "👋", question: "再见的英文是什么？", answer: "goodbye", knowledge: "goodbye 是再见，也可以说 bye。" },
+                { category: "日常用语", image: "🙏", question: "谢谢的英文是什么？", answer: "thank you", knowledge: "thank you 是谢谢，礼貌用语。" },
+                { category: "天气英文", image: "☀️", question: "晴天的英文是什么？", answer: "sunny", knowledge: "sunny 是晴朗的，好天气。" }
+            ],
+            geography: [
+                { category: "中国地理", image: "🇨🇳", question: "我们的国家叫什么？", answer: "中国", knowledge: "中国是我们的祖国，全称中华人民共和国。" },
+                { category: "中国地理", image: "🏯", question: "中国的首都是哪里？", answer: "北京", knowledge: "北京是中国的首都，有故宫、长城等名胜古迹。" },
+                { category: "世界地理", image: "🗼", question: "埃菲尔铁塔在哪个国家？", answer: "法国", knowledge: "法国巴黎的埃菲尔铁塔是世界著名建筑。" },
+                { category: "世界地理", image: "🗽", question: "自由女神像在哪个国家？", answer: "美国", knowledge: "美国纽约的自由女神像是美国的象征。" },
+                { category: "大洲认知", image: "🌏", question: "中国在哪个洲？", answer: "亚洲", knowledge: "亚洲是世界上面积最大、人口最多的洲。" },
+                { category: "海洋认知", image: "🌊", question: "世界上最大的洋是什么？", answer: "太平洋", knowledge: "太平洋是世界上最大的洋，面积约占地球表面的三分之一。" },
+                { category: "地形认知", image: "🏔️", question: "高高的山地叫什么？", answer: "山", knowledge: "山是地势高耸的地形，由岩石和土壤构成。" },
+                { category: "地形认知", image: "🏜️", question: "干旱少雨的地方叫什么？", answer: "沙漠", knowledge: "沙漠是降水稀少、植被稀疏的地区。" },
+                { category: "河流认知", image: "🌊", question: "中国最长的河流是什么？", answer: "长江", knowledge: "长江是中国第一长河，世界第三长河。" },
+                { category: "城市认知", image: "🌃", question: "中国最大的城市是？", answer: "上海", knowledge: "上海是中国的经济中心，位于长江入海口。" },
+                { category: "邻国认知", image: "🇯🇵", question: "日本在中国的哪个方向？", answer: "东边", knowledge: "日本是中国东边的岛国，隔海相望。" },
+                { category: "地理之最", image: "🏔️", question: "世界最高的山峰是什么？", answer: "珠穆朗玛峰", knowledge: "珠穆朗玛峰海拔 8848.86 米，是世界最高峰。" },
+                { category: "气候认知", image: "🌴", question: "热带地区生长什么植物？", answer: "椰子树", knowledge: "椰子树生长在热带沿海地区。" },
+                { category: "省份认知", image: "🐼", question: "大熊猫主要生活在哪个省？", answer: "四川", knowledge: "四川是大熊猫的故乡，有成都大熊猫繁育研究基地。" },
+                { category: "地图认知", image: "🗺️", question: "表示地球表面的图叫什么？", answer: "地图", knowledge: "地图是按比例缩小的地球表面图形。" }
+            ]
+        };
+
+        // ==================== 状态管理 ====================
+        let currentCategory = 'chinese';
+        let currentIndex = 0;
+        let stats = {
+            total: 0,
+            correct: 0,
+            streak: 0,
+            lastDate: null
+        };
+        let isListening = false;
+        let recognition = null;
+        let consecutiveErrors = 0; // 连续错误次数
+
+        // ==================== DOM 元素 ====================
+        const elements = {
+            categorySelect: document.getElementById('categorySelect'),
+            categoryTag: document.getElementById('categoryTag'),
+            questionImage: document.getElementById('questionImage'),
+            voiceBtn: document.getElementById('voiceBtn'),
+            voiceResult: document.getElementById('voiceResult'),
+            inputBox: document.getElementById('inputBox'),
+            submitBtn: document.getElementById('submitBtn'),
+            showAnswerBtn: document.getElementById('showAnswerBtn'),
+            feedbackSection: document.getElementById('feedbackSection'),
+            feedbackTitle: document.getElementById('feedbackTitle'),
+            answerText: document.getElementById('answerText'),
+            knowledgePoint: document.getElementById('knowledgePoint'),
+            prevBtn: document.getElementById('prevBtn'),
+            nextBtn: document.getElementById('nextBtn'),
+            statTotal: document.getElementById('statTotal'),
+            statCorrect: document.getElementById('statCorrect'),
+            statAccuracy: document.getElementById('statAccuracy'),
+            statStreak: document.getElementById('statStreak'),
+            progressFill: document.getElementById('progressFill'),
+            progressText: document.getElementById('progressText'),
+            celebration: document.getElementById('celebration')
+        };
+
+        // ==================== 初始化语音识别 ====================
+        function initSpeechRecognition() {
+            // 检查浏览器是否支持语音识别
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'zh-CN';
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    elements.voiceBtn.classList.add('listening');
+                    elements.voiceBtn.textContent = '🔴';
+                    elements.voiceResult.textContent = '正在听你说...（按住麦克风说话）';
+                    elements.voiceResult.classList.add('show');
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    elements.voiceBtn.classList.remove('listening');
+                    elements.voiceBtn.textContent = '🎤';
+                    // 松开后自动识别完成，如果有内容则自动提交
+                    if (elements.inputBox.value.trim()) {
+                        setTimeout(() => {
+                            checkAnswer();
+                        }, 500);
+                    }
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    elements.voiceResult.textContent = '你说的是：' + transcript;
+                    elements.inputBox.value = transcript;
+                    
+                    // 自动提交
+                    setTimeout(() => {
+                        checkAnswer();
+                    }, 1000);
+                };
+
+                recognition.onerror = (event) => {
+                    elements.voiceResult.textContent = '识别失败，请再试一次';
+                    isListening = false;
+                    elements.voiceBtn.classList.remove('listening');
+                    elements.voiceBtn.textContent = '🎤';
+                };
+            } else {
+                elements.voiceBtn.style.display = 'none';
+                document.querySelector('.voice-hint').textContent = '您的浏览器不支持语音识别，请使用键盘输入';
+            }
+        }
+
+        // ==================== 初始化 ====================
+        function init() {
+            loadStats();
+            loadQuestion();
+            setupEventListeners();
+            initSpeechRecognition();
+            updateStatsDisplay();
+        }
+
+        // ==================== 事件监听 ====================
+        function setupEventListeners() {
+            // 分类切换
+            elements.categorySelect.addEventListener('click', (e) => {
+                if (e.target.classList.contains('category-btn')) {
+                    document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+                    e.target.classList.add('active');
+                    currentCategory = e.target.dataset.category;
+                    currentIndex = 0;
+                    loadQuestion();
+                }
+            });
+
+            // 语音按钮 - 按住说话，松开停止识别
+            elements.voiceBtn.addEventListener('mousedown', startVoice);
+            elements.voiceBtn.addEventListener('mouseup', stopVoice);
+            elements.voiceBtn.addEventListener('mouseleave', stopVoice);
+            // 移动端支持
+            elements.voiceBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startVoice(); });
+            elements.voiceBtn.addEventListener('touchend', (e) => { e.preventDefault(); stopVoice(); });
+
+            // 提交按钮
+            elements.submitBtn.addEventListener('click', checkAnswer);
+
+            // 显示答案按钮
+            elements.showAnswerBtn.addEventListener('click', showAnswer);
+
+            // 导航按钮
+            elements.prevBtn.addEventListener('click', () => navigate(-1));
+            elements.nextBtn.addEventListener('click', () => navigate(1));
+
+            // 回车提交
+            elements.inputBox.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    checkAnswer();
+                }
+            });
+        }
+
+        // ==================== 核心功能 ====================
+        function loadQuestion() {
+            const questions = questionData[currentCategory];
+            const question = questions[currentIndex];
+            
+            elements.categoryTag.textContent = question.category;
+            elements.questionImage.textContent = question.image;
+            elements.inputBox.value = '';
+            elements.inputBox.className = 'input-box';
+            elements.feedbackSection.classList.remove('show', 'correct', 'incorrect');
+            elements.voiceResult.classList.remove('show');
+            
+            // 更新进度
+            const progress = ((currentIndex + 1) / questions.length) * 100;
+            elements.progressFill.style.width = progress + '%';
+            elements.progressText.textContent = (currentIndex + 1) + '/' + questions.length;
+            
+            // 聚焦输入框
+            setTimeout(() => {
+                elements.inputBox.focus();
+            }, 300);
+        }
+
+        function startVoice() {
+            if (!recognition) {
+                alert('您的浏览器不支持语音识别功能，请使用 Chrome 浏览器试试~');
+                return;
+            }
+            
+            if (!isListening) {
+                recognition.start();
+            }
+        }
+
+        function stopVoice() {
+            if (recognition && isListening) {
+                recognition.stop();
+            }
+        }
+
+        function toggleVoice() {
+            if (!recognition) {
+                alert('您的浏览器不支持语音识别功能，请使用 Chrome 浏览器试试~');
+                return;
+            }
+            
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        function checkAnswer() {
+            const questions = questionData[currentCategory];
+            const question = questions[currentIndex];
+            const userInput = elements.inputBox.value.trim().toLowerCase();
+            
+            if (!userInput) {
+                alert('请先输入答案哦！');
+                return;
+            }
+            
+            // 判断答案是否正确（模糊匹配）
+            const isCorrect = userInput.includes(question.answer.toLowerCase()) || 
+                            question.answer.toLowerCase().includes(userInput) ||
+                            userInput === question.answer.toLowerCase();
+            
+            // 更新统计
+            stats.total++;
+            if (isCorrect) {
+                stats.correct++;
+                stats.streak++;
+                consecutiveErrors = 0; // 重置连续错误计数
+                showCelebration();
+            } else {
+                stats.streak = 0;
+                consecutiveErrors++; // 增加连续错误计数
+            }
+            saveStats();
+            
+            // 显示反馈
+            elements.feedbackSection.classList.remove('correct', 'incorrect');
+            elements.feedbackSection.classList.add('show');
+            
+            if (isCorrect) {
+                elements.feedbackTitle.textContent = '🎉 太棒了！答对了！';
+                elements.feedbackTitle.className = 'feedback-title correct';
+                elements.feedbackSection.classList.add('correct');
+                elements.inputBox.classList.add('correct');
+                
+                // 答对后延迟2秒自动进入下一题
+                setTimeout(() => {
+                    navigate(1);
+                }, 2000);
+            } else {
+                elements.feedbackTitle.textContent = '💪 继续加油！';
+                elements.feedbackTitle.className = 'feedback-title incorrect';
+                elements.feedbackSection.classList.add('incorrect');
+                elements.inputBox.classList.add('incorrect');
+                
+                // 检查连续错误是否达到5次
+                if (consecutiveErrors >= 5) {
+                    // 显示正确答案和知识点
+                    elements.answerText.textContent = '正确答案：' + question.answer;
+                    elements.knowledgePoint.innerHTML = '<strong>📖 知识点：</strong>' + question.knowledge;
+                    
+                    // 提示用户
+                    setTimeout(() => {
+                        alert('你已经连续错误5次啦！答案已显示，记得查看知识点哦~');
+                    }, 500);
+                }
+            }
+            
+            elements.answerText.textContent = '正确答案：' + question.answer;
+            elements.knowledgePoint.innerHTML = '<strong>📖 知识点：</strong>' + question.knowledge;
+            
+            updateStatsDisplay();
+        }
+
+        function showAnswer() {
+            const questions = questionData[currentCategory];
+            const question = questions[currentIndex];
+            
+            elements.answerText.textContent = '答案：' + question.answer;
+            elements.knowledgePoint.innerHTML = '<strong>📖 知识点：</strong>' + question.knowledge;
+            elements.feedbackSection.classList.add('show');
+        }
+
+        function navigate(direction) {
+            const questions = questionData[currentCategory];
+            currentIndex += direction;
+            
+            if (currentIndex < 0) {
+                currentIndex = questions.length - 1;
+            } else if (currentIndex >= questions.length) {
+                currentIndex = 0;
+            }
+            
+            consecutiveErrors = 0; // 切换题目时重置连续错误计数
+            loadQuestion();
+        }
+
+        // ==================== 统计功能 ====================
+        function loadStats() {
+            const saved = localStorage.getItem('tongbaoStudyStats');
+            if (saved) {
+                stats = JSON.parse(saved);
+                
+                // 检查是否是新的一天
+                const today = new Date().toDateString();
+                if (stats.lastDate !== today) {
+                    stats.streak = 0;
+                    stats.lastDate = today;
+                    saveStats();
+                }
+            } else {
+                stats.lastDate = new Date().toDateString();
+            }
+        }
+
+        function saveStats() {
+            localStorage.setItem('tongbaoStudyStats', JSON.stringify(stats));
+        }
+
+        function updateStatsDisplay() {
+            elements.statTotal.textContent = stats.total;
+            elements.statCorrect.textContent = stats.correct;
+            const accuracy = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+            elements.statAccuracy.textContent = accuracy + '%';
+            elements.statStreak.textContent = stats.streak;
+        }
+
+        // ==================== 庆祝动画 ====================
+        function showCelebration() {
+            elements.celebration.innerHTML = '';
+            elements.celebration.classList.add('show');
+            
+            // 创建彩带
+            const colors = ['#f44336', '#2196f3', '#4caf50', '#ffeb3b', '#ff9800', '#9c27b0'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                elements.celebration.appendChild(confetti);
+            }
+            
+            // 3 秒后隐藏
+            setTimeout(() => {
+                elements.celebration.classList.remove('show');
+            }, 3000);
+        }
+
+        // ==================== 启动应用 ====================
+        init();
+    </script>
+</body>
+</html>
